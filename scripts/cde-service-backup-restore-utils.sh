@@ -802,6 +802,9 @@ subcommand_usage() {
                                             --service-only          only provision service and VC.
                                             --contents-only         only restore the contents, namely airflow connections, variables, and the jobs and resources.
                                             --pause-jobs            specify this to force pausing jobs when restoring. For airflow jobs, the underlying DAG will be modified to stop catch up.
+                                            --force-secure-spark-os pass --force-secure-spark-os to cdp de restore-service so restored virtual clusters use the security-hardened Spark OS. Some jobs may fail to restore because of dependency issues.
+                                            --service-property-override <key=value[,key=value]>  properties passed to cdp de restore-service and merged with the backup properties.
+                                            --service-config-replacement <json>  JSON string passed to cdp de restore-service as the final service config override.
     Global Options: 
         -b|--backup-base-dir  the base directory to store backup contents. Data will be collected in a sub directory with it's service-id as the directory name. If not specified, default value $HOME/.cde/service-backups will be used.
         --skip-kubeconfig     if not set, the script will download kubeconfig for the service and set KUBECONFIG environment variable. Specify this to skip the process and handle it on your own. 
@@ -905,9 +908,26 @@ parse_commandline() {
       CDE_SKIP_KUBECONFIG=1
       ;;
     --service-property-override)
-      # append the property override to restore options
-      CDE_SERVICE_RESTORE_OPTIONS="--service-property-override $2 $CDE_SERVICE_RESTORE_OPTIONS"
+      # Map shorthand passed through to cdp de restore-service. Quote for later eval.
+      if [[ -z "$2" || "$2" == --* ]]; then
+        log_error "--service-property-override requires a value"
+        return 1
+      fi
+      CDE_SERVICE_RESTORE_OPTIONS="--service-property-override $(printf '%q' "$2") ${CDE_SERVICE_RESTORE_OPTIONS}"
       shift
+      ;;
+    --service-config-replacement)
+      # JSON string passed through to cdp de restore-service. Quote for later eval.
+      if [[ -z "$2" || "$2" == --* ]]; then
+        log_error "--service-config-replacement requires a JSON string"
+        return 1
+      fi
+      CDE_SERVICE_RESTORE_OPTIONS="--service-config-replacement $(printf '%q' "$2") ${CDE_SERVICE_RESTORE_OPTIONS}"
+      shift
+      ;;
+    --force-secure-spark-os)
+      # CDP CLI boolean: --force-secure-spark-os sets force_secure_spark_os=true
+      CDE_SERVICE_RESTORE_OPTIONS="--force-secure-spark-os ${CDE_SERVICE_RESTORE_OPTIONS}"
       ;;
     *) # Handle unknown arguments
       echo "Unknown argument: $_key"
