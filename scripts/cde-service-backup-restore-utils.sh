@@ -76,7 +76,7 @@ cmd_return_data() {
     log_error "The following command failed with exit code $rc:\n  $cmd"
     exit $rc
   fi
-  # it is too verbose to log the command output, incase it is needed, uncomment the following line
+  # it is too verbose to log the command output, in case it is needed, uncomment the following line
   # log_debug "Got command output: $data"
 
   if [[ -n "$data_key" ]]; then

@@ -1,6 +1,6 @@
 # CDE CLI Demo
 
-The [Cloudera Data Engineering Experience](https://www.cloudera.com/products/data-engineering.html) (CDE) provides 3 interfaces to users:  a UI-based web frontent, a REST API, and a command-line interface (CLI).  The examples in this repository focus on some of the commonly used CLI functions.  The examples also incorporate unique features of CDE, such as Job definitions, and file-based as well as PythonEnv-based Resource definitions as dependencies for the Jobs.
+The [Cloudera Data Engineering Experience](https://www.cloudera.com/products/data-engineering.html) (CDE) provides 3 interfaces to users:  a UI-based web frontend, a REST API, and a command-line interface (CLI).  The examples in this repository focus on some of the commonly used CLI functions.  The examples also incorporate unique features of CDE, such as Job definitions, and file-based as well as PythonEnv-based Resource definitions as dependencies for the Jobs.
 
 While the CDE web UI can be useful to explore CDE, most developers will appreciate the CDE CLI's broad set of features to support automation and monitoring of their Data Engineering pipelines.  The CDE CLI also has minimal dependencies (relies only on CDE's REST API) and can therefore be configured on any host with web access to the CDE virtual cluster endpoint.
 
@@ -67,8 +67,8 @@ cde resource list --filter name[rlike]cde-cli-demo-resource
     "status": "building",
 ...
 ```
-Once our **python-env** Resource status changes to _ready_, it can be referenced by job defitions.
-First though, we will create a second resource containing another Pyhton UDF function (this time, one that depends on the package specified in the **python-env** Resource we just created):
+Once our **python-env** Resource status changes to _ready_, it can be referenced by job definitions.
+First though, we will create a second resource containing another Python UDF function (this time, one that depends on the package specified in the **python-env** Resource we just created):
 ```
 cde resource create --name cde-cli-files-resource --type files --python-version=python3
 zip -r deps_udf.zip demo_utils/__init__.py demo_utils/deps_udf.py
